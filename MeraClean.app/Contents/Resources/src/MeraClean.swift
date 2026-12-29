@@ -667,18 +667,23 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
-            Sidebar()
-                .navigationSplitViewColumnWidth(min: 260, ideal: 270, max: 340)
-        } detail: {
-            VStack(spacing: 0) {
-                if let b = model.message { BannerView(banner: b) { model.message = nil } }
-                switch model.selection ?? .overview {
-                case .overview: OverviewView()
-                case .category(let k): CategoryDetail(kind: k)
+        // Sidebar phải luôn hiện nên dùng HStack cố định, không dùng NavigationSplitView:
+        // nó cho thu gọn sidebar và tự bóp độ rộng khi cửa sổ nhỏ.
+        HStack(spacing: 0) {
+            Sidebar().frame(width: 270)
+            Divider().ignoresSafeArea()
+            // GeometryReader chặn chiều cao của phần chi tiết lan ra ngoài. Nếu bỏ, nội dung cao hơn
+            // cửa sổ sẽ đẩy cả sidebar trượt khỏi màn hình.
+            GeometryReader { geo in
+                VStack(spacing: 0) {
+                    if let b = model.message { BannerView(banner: b) { model.message = nil } }
+                    switch model.selection ?? .overview {
+                    case .overview: OverviewView()
+                    case .category(let k): CategoryDetail(kind: k)
+                    }
                 }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(nsColor: .windowBackgroundColor))
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if model.selection != .category(.trash) { cleanBar }
@@ -990,7 +995,7 @@ struct CategoryDetail: View {
             IconBadge(icon: kind.icon, color: kind.color, size: 48)
             VStack(alignment: .leading, spacing: 4) {
                 Text(kind.title).font(.title2.weight(.bold))
-                Text(kind.info).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(kind.info).font(.callout).foregroundStyle(.secondary)
             }
             Spacer(minLength: 16)
             VStack(alignment: .trailing, spacing: 6) {
@@ -1009,7 +1014,7 @@ struct CategoryDetail: View {
     func noteView(_ note: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "lock.shield.fill").foregroundStyle(.orange)
-            Text(note).font(.callout).fixedSize(horizontal: false, vertical: true)
+            Text(note).font(.callout)
             Spacer(minLength: 8)
             Button("Mở Cài đặt") {
                 NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
@@ -1047,7 +1052,7 @@ struct BannerView: View {
         let tint: Color = banner.warning ? .orange : .green
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: banner.warning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill").foregroundStyle(tint)
-            Text(banner.text).font(.callout).fixedSize(horizontal: false, vertical: true)
+            Text(banner.text).font(.callout)
             Spacer(minLength: 8)
             Button(action: close) { Image(systemName: "xmark").font(.caption.weight(.bold)) }
                 .buttonStyle(.borderless)
