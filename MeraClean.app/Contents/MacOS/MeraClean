@@ -1,0 +1,15 @@
+#!/bin/bash
+# Launcher: build bản native từ source ở lần chạy đầu (hoặc khi source đổi), sau đó chạy.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+BIN="$DIR/MeraCleanApp"
+SRC="$DIR/../Resources/src/MeraClean.swift"
+LOG="$HOME/Library/Logs/MeraClean-build.log"
+if [ ! -x "$BIN" ] || [ "$SRC" -nt "$BIN" ]; then
+  osascript -e 'display notification "Đang build lần đầu, chờ khoảng 30 giây…" with title "MeraClean"' >/dev/null 2>&1
+  if ! xcrun swiftc -O -parse-as-library "$SRC" -o "$BIN.tmp" >"$LOG" 2>&1; then
+    osascript -e "display alert \"MeraClean build lỗi\" message \"Xem log: $LOG\"" >/dev/null 2>&1
+    exit 1
+  fi
+  mv -f "$BIN.tmp" "$BIN"
+fi
+exec "$BIN" "$@"

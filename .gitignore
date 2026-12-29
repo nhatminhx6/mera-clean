@@ -1,0 +1,6 @@
+.DS_Store
+# Bản build, launcher tự tạo lại
+MeraClean.app/Contents/MacOS/MeraCleanApp
+MeraClean.app/Contents/MacOS/*.tmp
+# Bản phát hành nằm trong DMG
+dist/MeraClean.app/
